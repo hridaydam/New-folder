@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Emergency Service Directory</title>
+
+
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #eefaf0;
+        }
+
+        .header-bg {
+            background: linear-gradient(90deg, #0f5b33 0%, #0a5a37 50%, #0f6a3f 100%);
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(6, 64, 22, 0.06);
+        }
+
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-btn {
+            cursor: pointer;
+            transition: transform .12s ease;
+        }
+
+        .heart-btn:active {
+            transform: scale(.95);
+        }
+
+        .badge-soft {
+            background: #f1f7f3;
+            color: #1d5b33;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased text-gray-800">
+
+
+    <nav class="flex items-center justify-between px-5 py-3 shadow-sm bg-white">
+        <div class="flex items-center space-x-3">
+            <div class="p-1 bg-green-100 rounded-full">
+                <img src="image/logo.png" alt="" class="h-6 w-6">
+            </div>
+            <div>
+                <div class="text-green-700 font-bold leading-none">Emergency <br> Service</div>
+
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-green-50">
+                <span id="heartCount" class="font-medium">0</span>
+                <img src="image/heart.png" alt="" class="w-6 h-6">
+            </div>
+
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-green-50">
+                <span id="coinCount" class="font-medium">100</span>
+                <img src="image/coin.png" alt="" class="w-6 h-6">
+
+            </div>
+
+
+
+            <button id="quickCopyBtn" class="btn btn-sm btn-success">
+                <div class="flex items-center gap-2 px-3 py-1 rounded-full ">
+
+                    <span id="copyCount" class="font-medium"> 0</span>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <header class="header-bg text-white text-center py-10">
+        <img src="image/logo-dark.png" alt="logo" class="mx-auto h-14 mb-4" onerror="this.style.display='none'">
+        <h1 class="hero-title text-3xl font-extrabold">Emergency Service Directory</h1>
+        <p class="mt-2 text-sm opacity-90">Government Emergency Services at Your Fingertip – A Project by Government of
+            the People's Republic of Bangladesh</p>
+    </header>
+
+
+    <main class="max-w-6xl mx-auto px-5 py-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+        <section class="lg:col-span-3">
+            <div id="cardSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+
+        <aside class="lg:col-span-1">
+            <div class="card p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-clock text-green-600"></i>
+                        <h3 class="font-semibold">Call History</h3>
+                    </div>
+                    <button id="clearHistoryBtn" class="btn btn-sm btn-ghost text-red-600">Clear</button>
+                </div>
+                <div id="callHistoryEmpty" class="text-sm text-gray-500 mb-2">No call history yet.</div>
+                <ul id="callHistoryList" class="space-y-3"></ul>
+            </div>
+        </aside>
+    </main>
+
+
+    <script>
+
+        let heartCount = 0;
+        let coinCount = 100;
+        let copyCount = 0;
+
+
+        const services = [
+            { id: 1, name: "National Emergency Number", en: "National Emergency", number: "999", category: "All", icon: "image/emergency.png" },
+            { id: 2, name: "Police Helpline Number", en: "Police", number: "999", category: "Police", icon: "image/police.png" },
+            { id: 3, name: "Fire Service Number", en: "Fire Service", number: "999", category: "Fire", icon: "image/emergency.png" },
+            { id: 4, name: "Ambulance Service", en: "Ambulance", number: "1994-999999", category: "Health", icon: "image/ambulance.png" },
+            { id: 5, name: "Women & Child Helpline", en: "Women & Child", number: "109", category: "Help", icon: "image/emergency.png" },
+            { id: 6, name: "Anti-Corruption Helpline", en: "Anti-Corruption", number: "106", category: "Govt", icon: "image/emergency.png" },
+            { id: 7, name: "Electricity Helpline", en: "Electricity Outage", number: "16216", category: "Electricity", icon: "image/emergency.png" },
+            { id: 8, name: "Brac Helpline", en: "Brac", number: "16445", category: "NGO", icon: "image/emergency.png" },
+            { id: 9, name: "Bangladesh Railway Helpline", en: "Bangladesh Railway", number: "163", category: "Travel", icon: "image/emergency.png" }
+        ];
+
+
+
+        const callHistory = [];
+
+
+        const $ = (id) => document.getElementById(id);
+        function updateCountersUI() {
+            $('heartCount').innerText = heartCount;
+            $('coinCount').innerText = coinCount;
+            $('copyCount').innerText = copyCount;
+        }
+
+        function formatTime(d = new Date()) {
+
+            return d.toLocaleString();
+        }
+
+
+        function renderCards() {
+            const container = document.getElementById('cardSection');
+            container.innerHTML = '';
+
+            services.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'card p-4 flex flex-col h-full';
+
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex justify-between items-start mb-3';
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-3';
+
+                const iconWrap = document.createElement('div');
+                iconWrap.className = 'icon-circle bg-green-50 text-green-700';
+                iconWrap.innerHTML = `<img src="${s.icon}" alt="${s.name}" class="w-6 h-6">`;
+
+                const titleWrap = document.createElement('div');
+                titleWrap.innerHTML = `<div class="text-sm font-semibold">${s.name}</div><div class="text-xs text-gray-400">${s.en}</div>`;
+
+                left.appendChild(iconWrap);
+                left.appendChild(titleWrap);
+
+                const heart = document.createElement('div');
+                heart.className = 'heart-btn text-gray-400';
+                heart.innerHTML = `<i class="far fa-heart"></i>`;
+                heart.title = "Like — increase heart count";
+                heart.style.cursor = 'pointer';
+
+                heart.addEventListener('click', () => {
+                    heartCount++;
+
+                    heart.innerHTML = `<i class="fas fa-heart text-red-500"></i>`;
+                    setTimeout(() => heart.innerHTML = `<i class="far fa-heart"></i>`, 700);
+                    updateCountersUI();
+                });
+
+                topRow.appendChild(left);
+                topRow.appendChild(heart);
+
+
+                const number = document.createElement('div');
+                number.className = 'mt-1';
+                number.innerHTML = `<div class="text-2xl font-bold mt-1">${s.number}</div><div class="text-xs text-gray-500 mt-1">${s.category}</div>`;
+
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center justify-between mt-auto pt-4';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'btn btn-sm btn-ghost text-gray-600';
+                copyBtn.innerHTML = `<i class="fas fa-copy mr-2"></i>Copy`;
+                copyBtn.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(s.number);
+                        copyCount++;
+                        updateCountersUI();
+                        alert(`Number copied: ${s.number}`);
+                    } catch (err) {
+                        alert('Copy failed. Your browser may block clipboard access.');
+                    }
+                });
+
+                const callBtn = document.createElement('button');
+                callBtn.className = 'btn btn-sm text-white';
+                callBtn.style.backgroundColor = '#16a34a';
+                callBtn.innerHTML = `<i class="fas fa-phone mr-2"></i>Call`;
+                callBtn.addEventListener('click', () => {
+                    if (coinCount < 20) {
+                        alert('Not enough coins to make a call!');
+                        return;
+                    }
+                    coinCount -= 20;
+                    updateCountersUI();
+                    alert(`Calling ${s.name} (${s.number})`);
+                    addToCallHistory(s.name, s.number);
+                });
+
+                actions.appendChild(copyBtn);
+                actions.appendChild(callBtn);
+
+                card.appendChild(topRow);
+                card.appendChild(number);
+                card.appendChild(actions);
+
+                container.appendChild(card);
+            });
+        }
+
+
+        function addToCallHistory(name, number) {
+            const time = formatTime();
+            callHistory.unshift({ name, number, time });
+            renderCallHistory();
+        }
+
+        function renderCallHistory() {
+            const list = $('callHistoryList');
+            list.innerHTML = '';
+            const emptyNote = $('callHistoryEmpty');
+
+            if (callHistory.length === 0) {
+                emptyNote.style.display = 'block';
+                return;
+            } else emptyNote.style.display = 'none';
+
+            callHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'p-3 border rounded-md bg-white flex justify-between items-center';
+                li.innerHTML = `<div>
+            <div class="font-medium">${item.name}</div>
+            <div class="text-xs text-gray-500">${item.number}</div>
+          </div>
+          <div class="text-xs text-gray-400">${item.time}</div>`;
+                list.appendChild(li);
+            });
+        }
+
+        function clearCallHistory() {
+            if (!confirm('Clear all call history?')) return;
+            callHistory.length = 0;
+            renderCallHistory();
+        }
+
+
+        document.getElementById('quickCopyBtn').addEventListener('click', () => {
+
+            const allNumbers = services.map(s => s.number).join(', ');
+            navigator.clipboard.writeText(allNumbers).then(() => {
+                copyCount++;
+                updateCountersUI();
+                alert('All hotline numbers copied to clipboard.');
+            }).catch(() => {
+                alert('Copy failed.');
+            });
+        });
+
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', clearCallHistory);
+
+
+        updateCountersUI();
+        renderCards();
+        renderCallHistory();
+
+
+    </script>
+</body>
+
+</html>
